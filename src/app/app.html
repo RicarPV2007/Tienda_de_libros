@@ -1,0 +1,136 @@
+<header class="w-full bg-emerald-800 text-white sticky top-0 z-50">
+  <nav class="flex justify-between mb-8 shadow max-w-7xl mx-auto px-6 py-2.5 gap-6 text-sm">
+    <h1 class="text-2xl font-bold text-gray-100"> Tienda de Literatura Clásica</h1>
+      <div class="flex item-center gap-2">
+       <button type="button" (click)="abrirWishlist()" class="px-3 py-1 text-blue-800 rounded-full bg-red-100 hover:bg-red-200 transition flex items-center gap-1.5 cursor-pointer">
+        <span>❤️: </span>
+        <span class="font-bold">{{ librosWishlist.length }}</span>
+       </button>
+      </div>
+  </nav>
+</header>
+
+<div class="min-h-screen bg-gray-50 p-6 sm:p-8">
+  <div class="max-w-5xl mx-auto bg-gray-100 p-6 sm:p-8 pb-24 rounded-lg">
+    <h1 class="bg-emerald-300 p-4 rounded-lg shadow text-3xl font-bold text-gray-800 mb-6">📚 Destacados</h1>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <app-libro-card
+        *ngFor="let unlibro of librosDestacados"
+        [libro]="unlibro"
+        (agregarAlCarrito)="manejarAgregarAlCarrito($event)">
+      </app-libro-card>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto bg-gray-100 p-6 sm:p-8 pb-24 rounded-lg">
+    <h1 class="bg-emerald-300 p-4 rounded-lg shadow text-3xl font-bold text-gray-800 mb-8">📚 Nuevo Ingreso</h1>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <app-libro-card
+        *ngFor="let unlibro of librosNuevoIngreso"
+        [libro]="unlibro"
+        (agregarAlCarrito)="manejarAgregarAlCarrito($event)">
+      </app-libro-card>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto bg-gray-100 p-6 sm:p-8 pb-24 rounded-lg">
+    <h1 class="bg-emerald-300 p-4 rounded-lg shadow text-3xl font-bold text-gray-800 mb-8">📚 Recomendaciones</h1>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <app-libro-card
+        *ngFor="let unlibro of librosRecomendados"
+        [libro]="unlibro"
+        (agregarAlCarrito)="manejarAgregarAlCarrito($event)">
+      </app-libro-card>
+    </div>
+  </div>
+
+
+ <button (click)="abrirCarrito()"
+   class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 transition transform active:scale-95 flex items-center justify-center cursor-pointer"
+   aria-label="Abrir o cerrar carrito">
+    <span class="text-xl">🛒</span>
+    <span *ngIf="cantidadCarrito > 0"
+   class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">
+    {{ cantidadCarrito }}
+    </span>
+ </button>
+
+<div *ngIf="boolean_carrito" class="fixed bottom-24 right-6 z-50 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 p-4 flex flex-col max-h-[70vh]">
+  <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-3">
+    <h3 class="text-lg font-bold text-gray-800">Tu carrito</h3>
+    <button
+      (click)="abrirCarrito()"
+      class="text-gray-400 hover:text-gray-700 text-lg font-bold cursor-pointer"
+      title="Cerrar">
+      ✕
+    </button>
+  </div>
+
+  <div *ngIf="itemsCarrito.length > 0; else carritoVacio" class="overflow-y-auto space-y-3 pr-1 flex-grow">
+    <div *ngFor="let item of itemsCarrito" class="flex items-center justify-between gap-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold text-gray-800 text-sm break-words">
+          {{ item.libro.name }}
+        </p>
+        <p class="text-xs text-gray-500">
+          Cantidad: <span class="font-semibold text-gray-700">{{ item.cantidad }}</span>
+          Subtotal: <span class="font-semibold text-green-600">${{ (item.libro.price * item.cantidad).toFixed(2) }}</span>
+        </p>
+      </div>
+
+      <button (click)="quitarDelCarrito(item.libro.id)" class="text-xs bg-red-100 text-red-600 hover:bg-red-200 px-2.5 py-1.5 rounded font-medium transition cursor-pointer shrink-0">
+        Quitar
+      </button>
+    </div>
+  </div>
+
+  <ng-template #carritoVacio>
+    <div class="py-8 text-center text-gray-500 text-sm">
+      Tu carrito está vacío por ahora.
+    </div>
+  </ng-template>
+
+  <div *ngIf="itemsCarrito.length > 0" class="border-t border-gray-200 pt-3 mt-3 space-y-3">
+    <div class="flex items-center justify-between text-base font-bold text-gray-800">
+      <span>Total a pagar:</span>
+      <span class="text-green-600">${{ totalCarrito.toFixed(2) }}</span>
+    </div>
+
+    <button (click)="limpiarCarrito()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg text-sm transition cursor-pointer">
+      Limpiar carrito
+    </button>
+  </div>
+</div>
+<div *ngIf="mostrarWishlist" class="fixed inset-0 z-50 flex justify-end">
+  <div
+    (click)="abrirWishlist()"
+    class="fixed inset-0 bg-black/40 transition-opacity">
+  </div>
+  <aside class="relative z-10 w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
+    <div class="p-5 border-b border-gray-200 flex items-center justify-between">
+      <h2 class="text-xl font-bold text-gray-800">
+        ❤️ Mis Favoritos ({{ librosWishlist.length }})
+      </h2>
+      <button type="button" (click)="abrirWishlist()"class="text-gray-500 hover:text-gray-800 text-xl font-bold px-2 cursor-pointer">
+        ✕
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <div *ngIf="librosWishlist.length === 0" class="text-center text-gray-500 mt-12">
+        <p class="text-lg font-medium">Aún no tienes libros favoritos</p>
+        <p class="text-sm mt-1">Pulsa el corazón en cualquier libro para guardarlo aquí.</p>
+      </div>
+      <div *ngFor="let item of librosWishlist" class="flex items-center justify-between gap-4 p-3 rounded-lg border border-gray-200 bg-gray-50">
+        <div>
+          <h3 class="font-semibold text-gray-800">{{ item.name }}</h3>
+          <p class="text-sm text-emerald-600 font-medium">${{ item.price }}</p>
+        </div>
+        <button type="button" (click)="quitarDeWishlist(item)" class="px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-lg transition cursor-pointer">
+          Quitar
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
+ <p class="text-center text-gray-700 text-sm">© 2026 Ricardo Nahúm Pérez Vásquez PV202602 - Introducción al Desarrollo Web. Todos los derechos reservados.</p>
+</div>
